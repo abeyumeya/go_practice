@@ -11,9 +11,16 @@ type player struct {
 	inAir bool
 }
 
+type pyonti struct {
+	x float64
+	y float64
+}
+
 var (
-	ground = 300.0
-	p      player
+	frames   = 0
+	ground   = 300.0
+	p        player
+	pyonties = []pyonti{}
 )
 
 func main() {
@@ -22,6 +29,8 @@ func main() {
 }
 
 func draw() {
+	frames++
+
 	miniten.DrawRect(0, int(ground)-10, 640, 360)
 
 	// 左右移動
@@ -52,4 +61,16 @@ func draw() {
 	}
 
 	miniten.DrawImage("chikabu.png", int(p.x), int(p.y))
+
+	if frames%60 == 0 {
+		pyonties = append(pyonties, pyonti{x: 640, y: ground - 50})
+	}
+
+	for i := range pyonties {
+		pyonties[i].x -= 2
+	}
+
+	for _, b := range pyonties {
+		miniten.DrawImage("pyonti-2.png", int(b.x), int(b.y))
+	}
 }
