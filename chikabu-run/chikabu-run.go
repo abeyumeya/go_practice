@@ -23,6 +23,15 @@ var (
 	pyonties = []*pyonti{}
 )
 
+func move(py *pyonti) {
+	py.x -= 2
+}
+
+func hit(py *pyonti) bool {
+	cx, cy := p.x+30/2, p.y+38/2
+	return py.x < cx && cx < py.x+50 && py.y < cy && cy < py.y+50
+}
+
 func main() {
 	p.y = ground - 38
 	miniten.Run(draw)
@@ -66,8 +75,14 @@ func draw() {
 		pyonties = append(pyonties, &pyonti{x: 640, y: ground - 50})
 	}
 
-	for _, b := range pyonties {
-		b.x -= 2
+	for _, py := range pyonties {
+		move(py)
+	}
+
+	for _, py := range pyonties {
+		if hit(py) {
+			miniten.Println("当たってるよー")
+		}
 	}
 
 	for _, b := range pyonties {
