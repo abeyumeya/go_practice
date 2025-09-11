@@ -51,5 +51,5 @@ func draw() {
 		}
 	}
 
-	miniten.DrawImage("gopher.png", int(p.x), int(p.y))
+	miniten.DrawImage("chikabu.png", int(p.x), int(p.y))
 }
