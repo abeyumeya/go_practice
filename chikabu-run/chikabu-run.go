@@ -20,7 +20,7 @@ var (
 	frames   = 0
 	ground   = 300.0
 	p        player
-	pyonties = []pyonti{}
+	pyonties = []*pyonti{}
 )
 
 func main() {
@@ -63,11 +63,11 @@ func draw() {
 	miniten.DrawImage("chikabu.png", int(p.x), int(p.y))
 
 	if frames%60 == 0 {
-		pyonties = append(pyonties, pyonti{x: 640, y: ground - 50})
+		pyonties = append(pyonties, &pyonti{x: 640, y: ground - 50})
 	}
 
-	for i := range pyonties {
-		pyonties[i].x -= 2
+	for _, b := range pyonties {
+		b.x -= 2
 	}
 
 	for _, b := range pyonties {
