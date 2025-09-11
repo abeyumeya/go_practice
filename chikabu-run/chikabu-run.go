@@ -23,6 +23,10 @@ var (
 	pyonties = []*pyonti{}
 )
 
+func newPyonti() *pyonti {
+	return &pyonti{x: 640, y: ground - 50}
+}
+
 func (py *pyonti) move() {
 	py.x -= 2
 }
@@ -76,7 +80,7 @@ func draw() {
 	miniten.DrawImage("chikabu.png", int(p.x), int(p.y))
 
 	if frames%60 == 0 {
-		pyonties = append(pyonties, &pyonti{x: 640, y: ground - 50})
+		pyonties = append(pyonties, newPyonti())
 	}
 
 	for _, py := range pyonties {
