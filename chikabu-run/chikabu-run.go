@@ -23,13 +23,17 @@ var (
 	pyonties = []*pyonti{}
 )
 
-func move(py *pyonti) {
+func (py *pyonti) move() {
 	py.x -= 2
 }
 
-func hit(py *pyonti) bool {
+func (py *pyonti) hit() bool {
 	cx, cy := p.x+30/2, p.y+38/2
 	return py.x < cx && cx < py.x+50 && py.y < cy && cy < py.y+50
+}
+
+func (py *pyonti) draw() {
+	miniten.DrawImage("pyonti-2.png", int(py.x), int(py.y))
 }
 
 func main() {
@@ -76,16 +80,17 @@ func draw() {
 	}
 
 	for _, py := range pyonties {
-		move(py)
+		py.move()
 	}
 
 	for _, py := range pyonties {
-		if hit(py) {
+		if py.hit() {
 			miniten.Println("当たってるよー")
 		}
 	}
 
-	for _, b := range pyonties {
-		miniten.DrawImage("pyonti-2.png", int(b.x), int(b.y))
+	for _, py := range pyonties {
+		py.draw()
+
 	}
 }
