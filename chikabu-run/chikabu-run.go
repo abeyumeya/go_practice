@@ -1,6 +1,8 @@
 package main
 
 import (
+	"math/rand/v2"
+
 	"github.com/eihigh/miniten"
 )
 
@@ -16,19 +18,61 @@ type pyonti struct {
 	y float64
 }
 
+type banana struct {
+	x float64
+	y float64
+}
+
+type banana_kawa struct {
+	x      float64
+	y      float64
+	frames int
+}
+
+type enemy interface {
+	move()
+	hit() bool
+	draw()
+}
+
 var (
-	frames   = 0
-	ground   = 300.0
-	p        player
-	pyonties = []*pyonti{}
+	frames  = 0
+	ground  = 300.0
+	p       player
+	enemies = []enemy{}
 )
 
 func newPyonti() *pyonti {
 	return &pyonti{x: 640, y: ground - 50}
 }
 
+func newBanana() *banana {
+	return &banana{x: 640, y: ground - 50}
+}
+
+func newBanana_kawa() *banana_kawa {
+	return &banana_kawa{x: 640, y: ground - 150}
+}
+
 func (py *pyonti) move() {
 	py.x -= 2
+}
+
+func (b *banana) move() {
+	b.x -= 4
+}
+
+func (b *banana_kawa) move() {
+	b.x -= 5
+	b.frames++
+	if b.frames < 60 {
+		b.y += 1.5 // 下降
+	} else {
+		b.y -= 1.5 // 上昇
+		if b.frames > 120 {
+			b.frames = 0 // 再び下降モードに
+		}
+	}
 }
 
 func (py *pyonti) hit() bool {
@@ -36,8 +80,26 @@ func (py *pyonti) hit() bool {
 	return py.x < cx && cx < py.x+50 && py.y < cy && cy < py.y+50
 }
 
+func (b *banana) hit() bool {
+	cx, cy := p.x+30/2, p.y+38/2
+	return b.x < cx && cx < b.x+50 && b.y < cy && cy < b.y+50
+}
+
+func (b *banana_kawa) hit() bool {
+	cx, cy := p.x+30/2, p.y+38/2
+	return b.x < cx && cx < b.x+50 && b.y < cy && cy < b.y+50
+}
+
 func (py *pyonti) draw() {
 	miniten.DrawImage("pyonti-2.png", int(py.x), int(py.y))
+}
+
+func (b *banana) draw() {
+	miniten.DrawImage("banana.png", int(b.x), int(b.y))
+}
+
+func (b *banana_kawa) draw() {
+	miniten.DrawImage("banana_kawa.png", int(b.x), int(b.y))
 }
 
 func main() {
@@ -80,21 +142,30 @@ func draw() {
 	miniten.DrawImage("chikabu.png", int(p.x), int(p.y))
 
 	if frames%60 == 0 {
-		pyonties = append(pyonties, newPyonti())
-	}
-
-	for _, py := range pyonties {
-		py.move()
-	}
-
-	for _, py := range pyonties {
-		if py.hit() {
-			miniten.Println("当たってるよー")
+		switch rand.N(3) {
+		case 0:
+			enemies = append(enemies, newPyonti())
+		case 1:
+			enemies = append(enemies, newBanana())
+		case 2:
+			enemies = append(enemies, newBanana_kawa())
 		}
 	}
 
-	for _, py := range pyonties {
-		py.draw()
+	// 敵を移動する
+	for _, e := range enemies {
+		e.move()
+	}
 
+	// 敵との当たり判定
+	for _, e := range enemies {
+		if e.hit() {
+			miniten.Println("当たっている")
+		}
+	}
+
+	// 敵を描画する
+	for _, e := range enemies {
+		e.draw()
 	}
 }
